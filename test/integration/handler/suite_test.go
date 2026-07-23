@@ -37,9 +37,27 @@ func (s *APISuite) SetupSuite() {
 	s.Require().NoError(err)
 	s.pool = pool
 	s.Require().NoError(testutils.RunMigrations(s.ctx, pool))
+
+	// Build the container (and its internal pool) and the HTTP server ONCE
+	// for the whole suite — a real service builds its container once, and
+	// this avoids leaking a per-test pgxpool the generated container has no
+	// Close method for.
+	container := di.NewContainer(
+		parameters.NewProviderComposite(
+			di.DefaultContainerParameters,
+			parameters.NewProviderMap(map[string]any{
+				"pgsql_dsn":   pg.DSN,
+				"app_version": "test",
+			}),
+		),
+	)
+	s.srv = httptest.NewServer(container.MustHttpHandler())
 }
 
 func (s *APISuite) TearDownSuite() {
+	if s.srv != nil {
+		s.srv.Close()
+	}
 	if s.pool != nil {
 		s.pool.Close()
 	}
@@ -48,25 +66,10 @@ func (s *APISuite) TearDownSuite() {
 	}
 }
 
+// SetupTest resets DB state so each test runs against a clean schema, reusing
+// the single suite-wide container and HTTP server built in SetupSuite.
 func (s *APISuite) SetupTest() {
 	s.Require().NoError(s.pg.Reset(s.ctx, s.pool))
-
-	container := di.NewContainer(
-		parameters.NewProviderComposite(
-			di.DefaultContainerParameters,
-			parameters.NewProviderMap(map[string]any{
-				"pgsql_dsn":   s.pg.DSN,
-				"app_version": "test",
-			}),
-		),
-	)
-	s.srv = httptest.NewServer(container.MustHttpHandler())
-}
-
-func (s *APISuite) TearDownTest() {
-	if s.srv != nil {
-		s.srv.Close()
-	}
 }
 
 // do sends a JSON request to the suite server and returns the response.
