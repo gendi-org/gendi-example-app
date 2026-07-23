@@ -19,10 +19,11 @@ func NewService(repo Repository, log *slog.Logger) *Service {
 }
 
 func (s *Service) Create(ctx context.Context, req CreateUserRequest) (*User, error) {
-	if strings.TrimSpace(req.Email) == "" {
+	email := strings.TrimSpace(req.Email)
+	if email == "" {
 		return nil, fmt.Errorf("%w: email is required", apperr.ErrValidation)
 	}
-	u := &User{Email: req.Email}
+	u := &User{Email: email}
 	if err := s.repo.Create(ctx, u); err != nil {
 		return nil, err
 	}

@@ -31,13 +31,14 @@ func NewService(repo Repository, users UserGetter, tags TagGetter, log *slog.Log
 }
 
 func (s *Service) Create(ctx context.Context, userID int64, req CreateTaskRequest) (*Task, error) {
-	if strings.TrimSpace(req.Title) == "" {
+	title := strings.TrimSpace(req.Title)
+	if title == "" {
 		return nil, fmt.Errorf("%w: title is required", apperr.ErrValidation)
 	}
 	if _, err := s.users.Get(ctx, userID); err != nil {
 		return nil, fmt.Errorf("%w: unknown user %d: %v", apperr.ErrValidation, userID, err)
 	}
-	t := &Task{UserID: userID, Title: req.Title}
+	t := &Task{UserID: userID, Title: title}
 	if err := s.repo.Create(ctx, t); err != nil {
 		return nil, err
 	}

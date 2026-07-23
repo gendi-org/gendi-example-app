@@ -19,10 +19,11 @@ func NewService(repo Repository, log *slog.Logger) *Service {
 }
 
 func (s *Service) Create(ctx context.Context, req CreateTagRequest) (*Tag, error) {
-	if strings.TrimSpace(req.Name) == "" {
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
 		return nil, fmt.Errorf("%w: name is required", apperr.ErrValidation)
 	}
-	t := &Tag{Name: req.Name}
+	t := &Tag{Name: name}
 	if err := s.repo.Create(ctx, t); err != nil {
 		return nil, err
 	}
