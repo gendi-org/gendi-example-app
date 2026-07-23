@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+
+	"github.com/gendi-org/gendi-example-app/internal/apperr"
 )
 
 type Service struct {
@@ -18,7 +20,7 @@ func NewService(repo Repository, log *slog.Logger) *Service {
 
 func (s *Service) Create(ctx context.Context, req CreateUserRequest) (*User, error) {
 	if strings.TrimSpace(req.Email) == "" {
-		return nil, fmt.Errorf("email is required")
+		return nil, fmt.Errorf("%w: email is required", apperr.ErrValidation)
 	}
 	u := &User{Email: req.Email}
 	if err := s.repo.Create(ctx, u); err != nil {

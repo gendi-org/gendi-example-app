@@ -2,9 +2,12 @@ package user
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"testing"
+
+	"github.com/gendi-org/gendi-example-app/internal/apperr"
 )
 
 type stubRepo struct{ created *User }
@@ -18,8 +21,8 @@ func newTestService(r Repository) *Service {
 
 func TestServiceCreateRejectsEmptyEmail(t *testing.T) {
 	_, err := newTestService(&stubRepo{}).Create(context.Background(), CreateUserRequest{Email: ""})
-	if err == nil {
-		t.Fatal("expected error for empty email")
+	if !errors.Is(err, apperr.ErrValidation) {
+		t.Fatalf("expected apperr.ErrValidation, got %v", err)
 	}
 }
 
