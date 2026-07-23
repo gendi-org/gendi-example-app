@@ -2,8 +2,11 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/gendi-org/gendi-example-app/internal/httpx"
 	"github.com/gendi-org/gendi-example-app/internal/user"
@@ -41,7 +44,11 @@ func (h *UserHandler) get(w http.ResponseWriter, r *http.Request) {
 	}
 	u, err := h.svc.Get(r.Context(), id)
 	if err != nil {
-		httpx.WriteError(w, http.StatusNotFound, "not found")
+		if errors.Is(err, pgx.ErrNoRows) {
+			httpx.WriteError(w, http.StatusNotFound, "not found")
+			return
+		}
+		httpx.WriteServiceError(w, err)
 		return
 	}
 	httpx.WriteJSON(w, http.StatusOK, u)
