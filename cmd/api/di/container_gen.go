@@ -20,6 +20,7 @@ import (
 )
 
 var DefaultContainerParameters = parameters.NewProviderMap(map[string]any{
+	"app_version":       "dirty",
 	"http.listen_addr":  ":8080",
 	"stdlib.slog.level": int64(0),
 })

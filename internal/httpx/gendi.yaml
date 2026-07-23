@@ -3,6 +3,7 @@ tags:
     element_type: "github.com/gendi-org/gendi-example-app/internal/httpx.Controller"
 
 parameters:
+  app_version: dirty
   http.listen_addr: ":8080"
 
 services:

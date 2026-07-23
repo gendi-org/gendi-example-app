@@ -20,6 +20,7 @@ import (
 )
 
 var DefaultContainerParameters = parameters.NewProviderMap(map[string]any{
+	"app_version":                         "dirty",
 	"http.listen_addr":                    ":8080",
 	"stdlib.http.idle_conn_timeout":       "90s",
 	"stdlib.http.max_idle_conns":          int64(100),
