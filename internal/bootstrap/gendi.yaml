@@ -1,0 +1,26 @@
+imports:
+  - github.com/gendi-org/gendi/stdlib/gendi.yaml
+
+parameters:
+  stdlib.slog.level: 0                                 # info; env can override via Config di-param
+
+services:
+  logger:                                              # public alias -> MustLogger(); SLogPass targets @logger
+    alias: '@stdlib.logger'
+    public: true
+
+  stdlib.slog.handler: '@stdlib.slog.handler.json'     # override imported alias: JSON logs
+
+  ctx.main:
+    constructor:
+      func: "context.Background"
+
+  pgx.pool:
+    constructor:
+      func: "$this.NewPgxPool"
+      args:
+        - '@ctx.main'
+        - '@logger'
+        - '%pgsql_dsn%'
+    tags:
+      - { name: slog, channel: pgx }
