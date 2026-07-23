@@ -1,0 +1,13 @@
+services:
+  handler.user:
+    constructor: { func: "$this.NewUserHandler", args: ['@user.service'] }
+    tags: [http.controller]
+  handler.task:
+    constructor: { func: "$this.NewTaskHandler", args: ['@task.service'] }
+    tags: [http.controller]
+  handler.tag:
+    constructor: { func: "$this.NewTagHandler", args: ['@tag.service'] }
+    tags: [http.controller]
+  handler.healthz:
+    constructor: { func: "$this.NewHealthzHandler", args: ['@pgx.pool'] }
+    tags: [http.controller]
