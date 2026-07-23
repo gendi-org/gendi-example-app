@@ -1,0 +1,15 @@
+services:
+  user.repository:
+    constructor:
+      func: "$this.NewRepository"
+      args:
+        - '@pgx.pool'
+
+  user.service:
+    constructor:
+      func: "$this.NewService"
+      args:
+        - '@user.repository'
+        - '@logger'
+    tags:
+      - { name: slog, channel: user }
