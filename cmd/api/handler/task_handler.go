@@ -9,9 +9,13 @@ import (
 	"github.com/gendi-org/gendi-example-app/internal/task"
 )
 
-type TaskHandler struct{ svc *task.Service }
+type TaskHandler struct {
+	svc *task.Service
+}
 
-func NewTaskHandler(svc *task.Service) *TaskHandler { return &TaskHandler{svc: svc} }
+func NewTaskHandler(svc *task.Service) *TaskHandler {
+	return &TaskHandler{svc: svc}
+}
 
 func (h *TaskHandler) Register(mux *http.ServeMux) error {
 	mux.HandleFunc("POST /api/v1/users/{userID}/tasks", h.create)

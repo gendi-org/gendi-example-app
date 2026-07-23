@@ -8,9 +8,13 @@ import (
 	"github.com/gendi-org/gendi-example-app/internal/httpx"
 )
 
-type HealthzHandler struct{ pool *pgxpool.Pool }
+type HealthzHandler struct {
+	pool *pgxpool.Pool
+}
 
-func NewHealthzHandler(pool *pgxpool.Pool) *HealthzHandler { return &HealthzHandler{pool: pool} }
+func NewHealthzHandler(pool *pgxpool.Pool) *HealthzHandler {
+	return &HealthzHandler{pool: pool}
+}
 
 func (h *HealthzHandler) Register(mux *http.ServeMux) error {
 	mux.HandleFunc("GET /healthz", h.check)

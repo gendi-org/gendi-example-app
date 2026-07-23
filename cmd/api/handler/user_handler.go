@@ -12,9 +12,13 @@ import (
 	"github.com/gendi-org/gendi-example-app/internal/user"
 )
 
-type UserHandler struct{ svc *user.Service }
+type UserHandler struct {
+	svc *user.Service
+}
 
-func NewUserHandler(svc *user.Service) *UserHandler { return &UserHandler{svc: svc} }
+func NewUserHandler(svc *user.Service) *UserHandler {
+	return &UserHandler{svc: svc}
+}
 
 func (h *UserHandler) Register(mux *http.ServeMux) error {
 	mux.HandleFunc("POST /api/v1/users", h.create)

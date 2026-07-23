@@ -8,9 +8,13 @@ import (
 	"github.com/gendi-org/gendi-example-app/internal/tag"
 )
 
-type TagHandler struct{ svc *tag.Service }
+type TagHandler struct {
+	svc *tag.Service
+}
 
-func NewTagHandler(svc *tag.Service) *TagHandler { return &TagHandler{svc: svc} }
+func NewTagHandler(svc *tag.Service) *TagHandler {
+	return &TagHandler{svc: svc}
+}
 
 func (h *TagHandler) Register(mux *http.ServeMux) error {
 	mux.HandleFunc("POST /api/v1/tags", h.create)
