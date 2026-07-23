@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"log/slog"
 	"os"
 	"os/signal"
 	"runtime/debug"
@@ -30,15 +31,24 @@ func appVersion() string {
 func main() {
 	cfg := bootstrap.MustParseConfig[Config]()
 
+	var logger *slog.Logger
 	container := di.NewContainer(
 		parameters.NewProviderComposite(
 			di.DefaultContainerParameters,
 			parameters.NewProviderStructTag(cfg),
 			parameters.NewProviderMap(map[string]any{"app_version": appVersion()}),
 		),
+		di.WithContainerErrorHandler(func(serviceName string, err error) {
+			if logger == nil {
+				return
+			}
+
+			logger.Error("failed to init service", slog.String("service", serviceName), slog.Any("error", err))
+			os.Exit(1)
+		}),
 	)
 
-	logger := container.MustLogger()
+	logger = container.MustLogger()
 	pool := container.MustPgxPool()
 	defer pool.Close()
 	if err := migrations.Up(context.Background(), pool); err != nil {
