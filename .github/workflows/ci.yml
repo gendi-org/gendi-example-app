@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: gendi-example-app
+      - uses: actions/checkout@v7
+        with:
+          repository: gendi-org/gendi
+          path: gendi
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: gendi-example-app/go.mod
+      - name: Generate is up to date
+        working-directory: gendi-example-app
+        run: go generate ./... && git diff --exit-code
+      - name: Vet
+        working-directory: gendi-example-app
+        run: go vet ./...
+      - name: Build
+        working-directory: gendi-example-app
+        run: go build ./...
+      - name: Test
+        working-directory: gendi-example-app
+        run: go test -race ./...

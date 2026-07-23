@@ -15,7 +15,7 @@ import (
 
 type stubRepo struct{ created *Task }
 
-func (s *stubRepo) Create(_ context.Context, t *Task) error   { s.created = t; t.ID = 7; return nil }
+func (s *stubRepo) Create(_ context.Context, t *Task) error           { s.created = t; t.ID = 7; return nil }
 func (s *stubRepo) ListByUser(context.Context, int64) ([]Task, error) { return nil, nil }
 func (s *stubRepo) AttachTag(context.Context, int64, int64) error     { return nil }
 

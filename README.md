@@ -14,4 +14,17 @@ make generate && make run
 
 ## gendi feature map
 
-_Filled in Task 12._
+| gendi feature | Where in this repo |
+|---|---|
+| services + `@service` deps | every slice; `internal/task/gendi.yaml` (`@user.service`, `@tag.service`) |
+| parameters + contextual types | `internal/bootstrap/gendi.yaml`, `internal/httpx/gendi.yaml` |
+| ProviderComposite + StructTag + Map (3 layers) | `cmd/api/main.go`; `test/integration/handler/suite_test.go` |
+| tagged injection + element_type + `!tagged:` | `internal/httpx/gendi.yaml` (`http.controller`) |
+| decorators + `@.inner` + decoration_priority | `internal/httpx/gendi.yaml` (version_header, logged) |
+| method constructor | `internal/httpx/gendi.yaml` (`@http.logger_decorator.Decorate`) |
+| alias service | `internal/bootstrap/gendi.yaml` (`logger`), `internal/httpx/gendi.yaml` (`http.handler`) |
+| public service + `Must…()` | `logger`, `http.server` |
+| module import of `stdlib/gendi.yaml` | `internal/bootstrap/gendi.yaml` |
+| override imported service | `internal/bootstrap/gendi.yaml` (`stdlib.slog.handler` → json) |
+| glob imports + `$this` | `cmd/api/gendi.yaml` |
+| built-in SLogPass / ExposeAllPass, custom generator | `tools/gendi/main.go` |

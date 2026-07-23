@@ -12,7 +12,7 @@ import (
 
 type stubRepo struct{ created *Tag }
 
-func (s *stubRepo) Create(_ context.Context, tg *Tag) error { s.created = tg; tg.ID = 1; return nil }
+func (s *stubRepo) Create(_ context.Context, tg *Tag) error      { s.created = tg; tg.ID = 1; return nil }
 func (s *stubRepo) GetByID(context.Context, int64) (*Tag, error) { return s.created, nil }
 
 func TestServiceCreateRejectsEmptyName(t *testing.T) {

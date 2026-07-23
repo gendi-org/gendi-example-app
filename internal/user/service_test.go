@@ -12,7 +12,7 @@ import (
 
 type stubRepo struct{ created *User }
 
-func (s *stubRepo) Create(_ context.Context, u *User) error { s.created = u; u.ID = 1; return nil }
+func (s *stubRepo) Create(_ context.Context, u *User) error       { s.created = u; u.ID = 1; return nil }
 func (s *stubRepo) GetByID(context.Context, int64) (*User, error) { return s.created, nil }
 
 func newTestService(r Repository) *Service {
