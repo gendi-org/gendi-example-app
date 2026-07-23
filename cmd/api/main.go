@@ -40,6 +40,7 @@ func main() {
 
 	logger := container.MustLogger()
 	pool := container.MustPgxPool()
+	defer pool.Close()
 	if err := migrations.Up(context.Background(), pool); err != nil {
 		logger.Error("migrations failed", "err", err)
 		os.Exit(1)
