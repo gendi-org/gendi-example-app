@@ -1,0 +1,3 @@
+imports:
+  - ./../../internal/**/gendi.yaml
+  - ./handler/gendi.yaml
