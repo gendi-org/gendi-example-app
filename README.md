@@ -26,5 +26,5 @@ make generate && make run
 | public service + `Must…()` | `logger`, `http.server` |
 | module import of `stdlib/gendi.yaml` | `internal/bootstrap/gendi.yaml` |
 | override imported service | `internal/bootstrap/gendi.yaml` (`stdlib.slog.handler` → json) |
-| glob imports + `$this` | `cmd/api/gendi.yaml` |
+| glob imports + `$this` | glob imports: `cmd/api/gendi.yaml`; `$this`: `internal/*/gendi.yaml`, `cmd/api/handler/gendi.yaml` |
 | built-in SLogPass / ExposeAllPass, custom generator | `tools/gendi/main.go` |
