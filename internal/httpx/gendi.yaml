@@ -1,0 +1,48 @@
+tags:
+  http.controller:
+    element_type: "github.com/gendi-org/gendi-example-app/internal/httpx.Controller"
+
+parameters:
+  http.listen_addr: ":8080"
+
+services:
+  http.router:
+    constructor:
+      func: "$this.NewRouter"
+      args:
+        - '!tagged:http.controller'
+
+  http.handler: '@http.router'
+
+  http.handler.version_header:
+    decorates: 'http.handler'
+    constructor:
+      func: "$this.VersionHeaderDecorator"
+      args:
+        - '@.inner'
+        - '%app_version%'
+    decoration_priority: 50
+
+  http.logger_decorator:
+    constructor:
+      func: "$this.NewLoggingDecorator"
+      args:
+        - '@logger'
+    tags:
+      - { name: slog, channel: http }
+
+  http.handler.logged:
+    decorates: 'http.handler'
+    constructor:
+      method: '@http.logger_decorator.Decorate'
+      args:
+        - '@.inner'
+    decoration_priority: 100
+
+  http.server:
+    constructor:
+      func: "$this.NewServer"
+      args:
+        - '%http.listen_addr%'
+        - '@http.handler'
+    public: true
