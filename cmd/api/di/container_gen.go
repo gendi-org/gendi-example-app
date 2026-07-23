@@ -530,6 +530,21 @@ func (c *Container) MustLogger() *slog.Logger {
 	return res
 }
 
+func (c *Container) GetPgxPool() (*pgxpool.Pool, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.getPgxPool()
+}
+
+func (c *Container) MustPgxPool() *pgxpool.Pool {
+	res, err := c.GetPgxPool()
+	if err != nil {
+		c.onMustCallFailed("pgx.pool", err)
+		panic(err)
+	}
+	return res
+}
+
 func (c *Container) GetHttpServer() (*http.Server, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()

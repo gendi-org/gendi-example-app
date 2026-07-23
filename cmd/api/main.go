@@ -12,6 +12,7 @@ import (
 
 	"github.com/gendi-org/gendi-example-app/cmd/api/di"
 	"github.com/gendi-org/gendi-example-app/internal/bootstrap"
+	"github.com/gendi-org/gendi-example-app/migrations"
 )
 
 func appVersion() string {
@@ -38,6 +39,11 @@ func main() {
 	)
 
 	logger := container.MustLogger()
+	pool := container.MustPgxPool()
+	if err := migrations.Up(context.Background(), pool); err != nil {
+		logger.Error("migrations failed", "err", err)
+		os.Exit(1)
+	}
 	server := container.MustHttpServer()
 
 	errCh := make(chan error, 1)
