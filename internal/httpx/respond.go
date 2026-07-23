@@ -21,9 +21,9 @@ func WriteError(w http.ResponseWriter, status int, msg string) {
 // WriteServiceError maps a service-layer error to an HTTP status: validation
 // (invalid input / violated business rule) → 400, everything else → 500.
 func WriteServiceError(w http.ResponseWriter, err error) {
-	status := http.StatusInternalServerError
 	if errors.Is(err, apperr.ErrValidation) {
-		status = http.StatusBadRequest
+		WriteError(w, http.StatusBadRequest, err.Error())
+		return
 	}
-	WriteError(w, status, err.Error())
+	WriteError(w, http.StatusInternalServerError, "internal server error")
 }

@@ -38,3 +38,13 @@ func (s *APISuite) TestCreateUserRejectsEmptyEmail() {
 	defer resp.Body.Close()
 	s.Equal(http.StatusBadRequest, resp.StatusCode)
 }
+
+func (s *APISuite) TestCreateDuplicateUserRejected() {
+	first := s.do(http.MethodPost, "/api/v1/users", map[string]string{"email": "dup@b.c"})
+	s.Require().Equal(http.StatusCreated, first.StatusCode)
+	first.Body.Close()
+
+	dup := s.do(http.MethodPost, "/api/v1/users", map[string]string{"email": "dup@b.c"})
+	defer dup.Body.Close()
+	s.Equal(http.StatusBadRequest, dup.StatusCode)
+}

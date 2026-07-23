@@ -2,9 +2,13 @@ package tag
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gendi-org/gendi-example-app/internal/apperr"
 )
 
 type Repository interface {
@@ -20,6 +24,10 @@ func (r *PgRepository) Create(ctx context.Context, t *Tag) error {
 	if err := r.pool.QueryRow(ctx,
 		`INSERT INTO tags (name) VALUES ($1) RETURNING id`, t.Name,
 	).Scan(&t.ID); err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return fmt.Errorf("%w: tag name already exists", apperr.ErrValidation)
+		}
 		return fmt.Errorf("insert tag: %w", err)
 	}
 	return nil

@@ -2,9 +2,13 @@ package user
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gendi-org/gendi-example-app/internal/apperr"
 )
 
 type Repository interface {
@@ -21,6 +25,10 @@ func (r *PgRepository) Create(ctx context.Context, u *User) error {
 		`INSERT INTO users (email) VALUES ($1) RETURNING id, created_at`, u.Email,
 	).Scan(&u.ID, &u.CreatedAt)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return fmt.Errorf("%w: email already exists", apperr.ErrValidation)
+		}
 		return fmt.Errorf("insert user: %w", err)
 	}
 	return nil
