@@ -47,7 +47,7 @@ func (h *TaskHandler) list(w http.ResponseWriter, r *http.Request) {
 	}
 	tasks, err := h.svc.ListByUser(r.Context(), userID)
 	if err != nil {
-		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+		httpx.WriteServiceError(w, err)
 		return
 	}
 	httpx.WriteJSON(w, http.StatusOK, tasks)
