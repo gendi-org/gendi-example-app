@@ -16,6 +16,7 @@ import (
 	io "io"
 	slog "log/slog"
 	http "net/http"
+	os "os"
 	"sync"
 )
 
@@ -68,8 +69,8 @@ func (c *Container) buildCtxMain() (context.Context, error) {
 	return context.Background(), nil
 }
 
-func (c *Container) buildStdlibStderr() (io.Writer, error) {
-	return stdlib.NewStderr(), nil
+func (c *Container) buildStdlibSlogWriter() (io.Writer, error) {
+	return stdlib.NewSlogWriter(os.Stderr), nil
 }
 
 func (c *Container) buildStdlibSlogHandlerJson() (slog.Handler, error) {
@@ -91,7 +92,7 @@ func (c *Container) buildStdlibSlog() (*slog.Logger, error) {
 	if err != nil {
 		return zero, fmt.Errorf("service %q arg[%d]: %w", "stdlib.slog", 0, err)
 	}
-	return stdlib.NewSlogLogger(arg0_stdlib_slog_handler), nil
+	return slog.New(arg0_stdlib_slog_handler), nil
 }
 
 func (c *Container) buildPgxPoolLogger() (*slog.Logger, error) {
@@ -308,6 +309,19 @@ func (c *Container) buildHttpHandlerVersionHeader() (http.Handler, error) {
 	return httpx.VersionHeaderDecorator(arg0_http_router, param1_app_version), nil
 }
 
+func (c *Container) buildHttpHandlerGzip() (http.Handler, error) {
+	var zero http.Handler
+	arg0_http_handler_version_header, err := c.getHttpHandlerVersionHeader()
+	if err != nil {
+		return zero, fmt.Errorf("service %q arg[%d]: %w", "http.handler.gzip", 0, err)
+	}
+	res, err := httpx.GzipHttpHandlerDecorator(arg0_http_handler_version_header)
+	if err != nil {
+		return zero, fmt.Errorf("service %q constructor: %w", "http.handler.gzip", err)
+	}
+	return res, nil
+}
+
 func (c *Container) buildHttpLoggerDecoratorLogger() (*slog.Logger, error) {
 	var zero *slog.Logger
 	recv_http_logger_decorator_logger, err := c.getLogger()
@@ -328,7 +342,7 @@ func (c *Container) buildHttpLoggerDecorator() (*httpx.LoggingDecorator, error) 
 
 func (c *Container) buildHttpHandlerLogged() (http.Handler, error) {
 	var zero http.Handler
-	arg0_http_handler_version_header, err := c.getHttpHandlerVersionHeader()
+	arg0_http_handler_gzip, err := c.getHttpHandlerGzip()
 	if err != nil {
 		return zero, fmt.Errorf("service %q arg[%d]: %w", "http.handler.logged", 0, err)
 	}
@@ -336,7 +350,7 @@ func (c *Container) buildHttpHandlerLogged() (http.Handler, error) {
 	if err != nil {
 		return zero, fmt.Errorf("service %q receiver %q: %w", "http.handler.logged", "http.logger_decorator", err)
 	}
-	return recv_http_handler_logged.Decorate(arg0_http_handler_version_header), nil
+	return recv_http_handler_logged.Decorate(arg0_http_handler_gzip), nil
 }
 
 func (c *Container) buildHttpServer() (*http.Server, error) {
@@ -356,12 +370,8 @@ func (c *Container) getCtxMain() (context.Context, error) {
 	return c.buildCtxMain()
 }
 
-func (c *Container) getStdlibStderr() (io.Writer, error) {
-	return c.buildStdlibStderr()
-}
-
 func (c *Container) getStdlibSlogWriter() (io.Writer, error) {
-	return c.getStdlibStderr()
+	return c.buildStdlibSlogWriter()
 }
 
 func (c *Container) getStdlibSlogHandlerJson() (slog.Handler, error) {
@@ -486,6 +496,10 @@ func (c *Container) getHttpRouter() (http.Handler, error) {
 
 func (c *Container) getHttpHandlerVersionHeader() (http.Handler, error) {
 	return c.buildHttpHandlerVersionHeader()
+}
+
+func (c *Container) getHttpHandlerGzip() (http.Handler, error) {
+	return c.buildHttpHandlerGzip()
 }
 
 func (c *Container) getHttpLoggerDecoratorLogger() (*slog.Logger, error) {

@@ -22,6 +22,14 @@ services:
       args:
         - '@.inner'
         - '%app_version%'
+    decoration_priority: 25
+
+  http.handler.gzip:
+    decorates: 'http.handler'
+    constructor:
+      func: "$this.GzipHttpHandlerDecorator"
+      args:
+        - '@.inner'
     decoration_priority: 50
 
   http.logger_decorator:

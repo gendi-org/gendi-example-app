@@ -16,6 +16,7 @@ import (
 	io "io"
 	slog "log/slog"
 	http "net/http"
+	os "os"
 	"sync"
 )
 
@@ -34,6 +35,7 @@ type Container struct {
 	paramsResolver                        *parameters.Resolver
 	onMustCallFailed                      func(serviceName string, err error)
 	svc_ctx_main                          context.Context
+	svc_stdlib_slog_writer                io.Writer
 	svc_stdlib_slog_handler_json          slog.Handler
 	svc_stdlib_slog                       *slog.Logger
 	svc_pgx_pool                          *pgxpool.Pool
@@ -49,6 +51,7 @@ type Container struct {
 	svc_handler_user                      *handler.UserHandler
 	svc_http_router                       http.Handler
 	svc_http_handler_version_header       http.Handler
+	svc_http_handler_gzip                 http.Handler
 	svc_http_logger_decorator             *httpx.LoggingDecorator
 	svc_http_handler_logged               http.Handler
 	svc_http_server                       *http.Server
@@ -90,8 +93,8 @@ func (c *Container) buildCtxMain() (context.Context, error) {
 	return context.Background(), nil
 }
 
-func (c *Container) buildStdlibStderr() (io.Writer, error) {
-	return stdlib.NewStderr(), nil
+func (c *Container) buildStdlibSlogWriter() (io.Writer, error) {
+	return stdlib.NewSlogWriter(os.Stderr), nil
 }
 
 func (c *Container) buildStdlibSlogHandlerJson() (slog.Handler, error) {
@@ -113,7 +116,7 @@ func (c *Container) buildStdlibSlog() (*slog.Logger, error) {
 	if err != nil {
 		return zero, fmt.Errorf("service %q arg[%d]: %w", "stdlib.slog", 0, err)
 	}
-	return stdlib.NewSlogLogger(arg0_stdlib_slog_handler), nil
+	return slog.New(arg0_stdlib_slog_handler), nil
 }
 
 func (c *Container) buildPgxPoolLogger() (*slog.Logger, error) {
@@ -330,6 +333,19 @@ func (c *Container) buildHttpHandlerVersionHeader() (http.Handler, error) {
 	return httpx.VersionHeaderDecorator(arg0_http_router, param1_app_version), nil
 }
 
+func (c *Container) buildHttpHandlerGzip() (http.Handler, error) {
+	var zero http.Handler
+	arg0_http_handler_version_header, err := c.getHttpHandlerVersionHeader()
+	if err != nil {
+		return zero, fmt.Errorf("service %q arg[%d]: %w", "http.handler.gzip", 0, err)
+	}
+	res, err := httpx.GzipHttpHandlerDecorator(arg0_http_handler_version_header)
+	if err != nil {
+		return zero, fmt.Errorf("service %q constructor: %w", "http.handler.gzip", err)
+	}
+	return res, nil
+}
+
 func (c *Container) buildHttpLoggerDecoratorLogger() (*slog.Logger, error) {
 	var zero *slog.Logger
 	recv_http_logger_decorator_logger, err := c.getLogger()
@@ -350,7 +366,7 @@ func (c *Container) buildHttpLoggerDecorator() (*httpx.LoggingDecorator, error) 
 
 func (c *Container) buildHttpHandlerLogged() (http.Handler, error) {
 	var zero http.Handler
-	arg0_http_handler_version_header, err := c.getHttpHandlerVersionHeader()
+	arg0_http_handler_gzip, err := c.getHttpHandlerGzip()
 	if err != nil {
 		return zero, fmt.Errorf("service %q arg[%d]: %w", "http.handler.logged", 0, err)
 	}
@@ -358,7 +374,7 @@ func (c *Container) buildHttpHandlerLogged() (http.Handler, error) {
 	if err != nil {
 		return zero, fmt.Errorf("service %q receiver %q: %w", "http.handler.logged", "http.logger_decorator", err)
 	}
-	return recv_http_handler_logged.Decorate(arg0_http_handler_version_header), nil
+	return recv_http_handler_logged.Decorate(arg0_http_handler_gzip), nil
 }
 
 func (c *Container) buildHttpServer() (*http.Server, error) {
@@ -426,10 +442,6 @@ func (c *Container) buildStdlibSlogHandlerText() (slog.Handler, error) {
 	return stdlib.NewSlogTextHandler(arg0_stdlib_slog_writer, slog.Level(param1_stdlib_slog_level)), nil
 }
 
-func (c *Container) buildStdlibStdout() (io.Writer, error) {
-	return stdlib.NewStdout(), nil
-}
-
 func (c *Container) getCtxMain() (context.Context, error) {
 	if c.svc_ctx_main != nil {
 		return c.svc_ctx_main, nil
@@ -442,12 +454,16 @@ func (c *Container) getCtxMain() (context.Context, error) {
 	return res, nil
 }
 
-func (c *Container) getStdlibStderr() (io.Writer, error) {
-	return c.buildStdlibStderr()
-}
-
 func (c *Container) getStdlibSlogWriter() (io.Writer, error) {
-	return c.getStdlibStderr()
+	if c.svc_stdlib_slog_writer != nil {
+		return c.svc_stdlib_slog_writer, nil
+	}
+	res, err := c.buildStdlibSlogWriter()
+	if err != nil {
+		return nil, err
+	}
+	c.svc_stdlib_slog_writer = res
+	return res, nil
 }
 
 func (c *Container) getStdlibSlogHandlerJson() (slog.Handler, error) {
@@ -662,6 +678,18 @@ func (c *Container) getHttpHandlerVersionHeader() (http.Handler, error) {
 	return res, nil
 }
 
+func (c *Container) getHttpHandlerGzip() (http.Handler, error) {
+	if c.svc_http_handler_gzip != nil {
+		return c.svc_http_handler_gzip, nil
+	}
+	res, err := c.buildHttpHandlerGzip()
+	if err != nil {
+		return nil, err
+	}
+	c.svc_http_handler_gzip = res
+	return res, nil
+}
+
 func (c *Container) getHttpLoggerDecoratorLogger() (*slog.Logger, error) {
 	return c.buildHttpLoggerDecoratorLogger()
 }
@@ -754,10 +782,6 @@ func (c *Container) getStdlibSlogHandlerText() (slog.Handler, error) {
 	return res, nil
 }
 
-func (c *Container) getStdlibStdout() (io.Writer, error) {
-	return c.buildStdlibStdout()
-}
-
 func (c *Container) GetCtxMain() (context.Context, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -768,21 +792,6 @@ func (c *Container) MustCtxMain() context.Context {
 	res, err := c.GetCtxMain()
 	if err != nil {
 		c.onMustCallFailed("ctx.main", err)
-		panic(err)
-	}
-	return res
-}
-
-func (c *Container) GetStdlibStderr() (io.Writer, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.getStdlibStderr()
-}
-
-func (c *Container) MustStdlibStderr() io.Writer {
-	res, err := c.GetStdlibStderr()
-	if err != nil {
-		c.onMustCallFailed("stdlib.stderr", err)
 		panic(err)
 	}
 	return res
@@ -1133,6 +1142,21 @@ func (c *Container) MustHttpHandlerVersionHeader() http.Handler {
 	return res
 }
 
+func (c *Container) GetHttpHandlerGzip() (http.Handler, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.getHttpHandlerGzip()
+}
+
+func (c *Container) MustHttpHandlerGzip() http.Handler {
+	res, err := c.GetHttpHandlerGzip()
+	if err != nil {
+		c.onMustCallFailed("http.handler.gzip", err)
+		panic(err)
+	}
+	return res
+}
+
 func (c *Container) GetHttpLoggerDecoratorLogger() (*slog.Logger, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -1263,21 +1287,6 @@ func (c *Container) MustStdlibSlogHandlerText() slog.Handler {
 	res, err := c.GetStdlibSlogHandlerText()
 	if err != nil {
 		c.onMustCallFailed("stdlib.slog.handler.text", err)
-		panic(err)
-	}
-	return res
-}
-
-func (c *Container) GetStdlibStdout() (io.Writer, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.getStdlibStdout()
-}
-
-func (c *Container) MustStdlibStdout() io.Writer {
-	res, err := c.GetStdlibStdout()
-	if err != nil {
-		c.onMustCallFailed("stdlib.stdout", err)
 		panic(err)
 	}
 	return res
