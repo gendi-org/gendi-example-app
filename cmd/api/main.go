@@ -48,14 +48,14 @@ func main() {
 		}),
 	)
 
-	logger = container.MustLogger()
-	pool := container.MustPgxPool()
+	logger = container.MustAppLogger()
+	pool := container.MustAppPgxPool()
 	defer pool.Close()
 	if err := migrations.Up(context.Background(), pool); err != nil {
 		logger.Error("migrations failed", "err", err)
 		os.Exit(1)
 	}
-	server := container.MustHttpServer()
+	server := container.MustAppHttpServer()
 
 	errCh := make(chan error, 1)
 	go func() {

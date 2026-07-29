@@ -54,4 +54,3 @@ services:
       args:
         - '%http.listen_addr%'
         - '@http.handler'
-    public: true

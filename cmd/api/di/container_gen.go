@@ -530,46 +530,58 @@ func (c *Container) getHttpServer() (*http.Server, error) {
 	return res, nil
 }
 
-func (c *Container) GetLogger() (*slog.Logger, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.getLogger()
-}
-
-func (c *Container) MustLogger() *slog.Logger {
-	res, err := c.GetLogger()
-	if err != nil {
-		c.onMustCallFailed("logger", err)
-		panic(err)
-	}
-	return res
-}
-
-func (c *Container) GetPgxPool() (*pgxpool.Pool, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.getPgxPool()
-}
-
-func (c *Container) MustPgxPool() *pgxpool.Pool {
-	res, err := c.GetPgxPool()
-	if err != nil {
-		c.onMustCallFailed("pgx.pool", err)
-		panic(err)
-	}
-	return res
-}
-
-func (c *Container) GetHttpServer() (*http.Server, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+func (c *Container) getAppHttpServer() (*http.Server, error) {
 	return c.getHttpServer()
 }
 
-func (c *Container) MustHttpServer() *http.Server {
-	res, err := c.GetHttpServer()
+func (c *Container) getAppLogger() (*slog.Logger, error) {
+	return c.getLogger()
+}
+
+func (c *Container) getAppPgxPool() (*pgxpool.Pool, error) {
+	return c.getPgxPool()
+}
+
+func (c *Container) GetAppHttpServer() (*http.Server, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.getAppHttpServer()
+}
+
+func (c *Container) MustAppHttpServer() *http.Server {
+	res, err := c.GetAppHttpServer()
 	if err != nil {
-		c.onMustCallFailed("http.server", err)
+		c.onMustCallFailed("app.http_server", err)
+		panic(err)
+	}
+	return res
+}
+
+func (c *Container) GetAppLogger() (*slog.Logger, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.getAppLogger()
+}
+
+func (c *Container) MustAppLogger() *slog.Logger {
+	res, err := c.GetAppLogger()
+	if err != nil {
+		c.onMustCallFailed("app.logger", err)
+		panic(err)
+	}
+	return res
+}
+
+func (c *Container) GetAppPgxPool() (*pgxpool.Pool, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.getAppPgxPool()
+}
+
+func (c *Container) MustAppPgxPool() *pgxpool.Pool {
+	res, err := c.GetAppPgxPool()
+	if err != nil {
+		c.onMustCallFailed("app.pgx_pool", err)
 		panic(err)
 	}
 	return res

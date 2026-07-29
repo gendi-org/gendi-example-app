@@ -22,8 +22,8 @@ make generate && make run
 | tagged injection + element_type + `!tagged:` | `internal/httpx/gendi.yaml` (`http.controller`) |
 | decorators + `@.inner` + decoration_priority | `internal/httpx/gendi.yaml` (version_header, logged) |
 | method constructor | `internal/httpx/gendi.yaml` (`@http.logger_decorator.Decorate`) |
-| alias service | `internal/bootstrap/gendi.yaml` (`logger`), `internal/httpx/gendi.yaml` (`http.handler`) |
-| public service + `Must…()` | `logger`, `http.server` |
+| alias service | `internal/bootstrap/gendi.yaml` (`logger`), `internal/httpx/gendi.yaml` (`http.handler`), `cmd/api/gendi.yaml` (`app.*`) |
+| public service + `Must…()` | binary-level aliases in `cmd/api/gendi.yaml` (`app.logger`, `app.http_server`) |
 | module import of `stdlib/gendi.yaml` | `internal/bootstrap/gendi.yaml` |
 | override imported service | `internal/bootstrap/gendi.yaml` (`stdlib.slog.handler` → json) |
 | glob imports + `$this` | glob imports: `cmd/api/gendi.yaml`; `$this`: `internal/*/gendi.yaml`, `cmd/api/handler/gendi.yaml` |

@@ -1,3 +1,18 @@
 imports:
   - ./../../internal/**/gendi.yaml
   - ./handler/gendi.yaml
+
+services:
+  # Public aliases are the container-pruning entry points. Keeping them at the
+  # binary level ensures this binary only receives services reachable from app.*.
+  app.logger:
+    alias: '@logger'
+    public: true
+
+  app.pgx_pool:
+    alias: '@pgx.pool'
+    public: true
+
+  app.http_server:
+    alias: '@http.server'
+    public: true

@@ -5,9 +5,8 @@ parameters:
   stdlib.slog.level: 0                                 # info; env can override via Config di-param
 
 services:
-  logger:                                              # public alias -> MustLogger(); SLogPass targets @logger
+  logger:                                              # SLogPass targets @logger
     alias: '@stdlib.logger'
-    public: true
 
   stdlib.slog.handler: '@stdlib.slog.handler.json'     # override imported alias: JSON logs
 
@@ -24,4 +23,3 @@ services:
         - '%pgsql_dsn%'
     tags:
       - { name: slog, channel: pgx }
-    public: true
